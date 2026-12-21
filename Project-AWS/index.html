@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MovieZone - Book Movie Tickets</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #10101a;
+    color: white;
+}
+
+header {
+    background: #191927;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ff3155;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 12px;
+}
+
+nav a:hover {
+    color: #ff3155;
+}
+
+.hero {
+    min-height: 380px;
+    padding: 90px 8%;
+    background:
+    linear-gradient(90deg, #10101a 15%, transparent),
+    linear-gradient(0deg, #10101a, transparent),
+    url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1600")
+    center/cover;
+}
+
+.hero h1 {
+    font-size: 48px;
+    max-width: 600px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 18px;
+    color: #ddd;
+    margin-bottom: 25px;
+}
+
+.btn {
+    background: #ff3155;
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.btn:hover {
+    background: #d91b3e;
+}
+
+.section {
+    padding: 35px 7%;
+}
+
+.section h2 {
+    font-size: 27px;
+    margin-bottom: 25px;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.filters input,
+.filters select {
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: #202033;
+    color: white;
+}
+
+.movies {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 25px;
+}
+
+.movie-card {
+    background: #1c1c2d;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.movie-card:hover {
+    transform: translateY(-7px);
+}
+
+.movie-card img {
+    width: 100%;
+    height: 290px;
+    object-fit: cover;
+}
+
+.movie-info {
+    padding: 17px;
+}
+
+.movie-info h3 {
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.movie-info p {
+    color: #bbb;
+    margin-bottom: 9px;
+    font-size: 14px;
+}
+
+.rating {
+    color: #ffc107;
+    margin-bottom: 15px;
+}
+
+.movie-info button {
+    width: 100%;
+}
+
+.booking {
+    display: none;
+    background: #1c1c2d;
+    padding: 30px;
+    margin-top: 35px;
+    border-radius: 12px;
+}
+
+.booking h2 {
+    margin-bottom: 20px;
+}
+
+.booking select,
+.booking input {
+    padding: 12px;
+    margin: 8px 0 18px;
+    width: 100%;
+    background: #292940;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 6px;
+}
+
+.seats {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px;
+    max-width: 500px;
+    margin: 25px auto;
+}
+
+.seat {
+    padding: 10px 2px;
+    background: #34344b;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+}
+
+.seat.selected {
+    background: #19bd76;
+}
+
+.seat.booked {
+    background: #777;
+    cursor: not-allowed;
+}
+
+.screen {
+    max-width: 500px;
+    margin: 20px auto;
+    text-align: center;
+    padding: 12px;
+    background: #ddd;
+    color: #111;
+    border-radius: 50% 50% 5px 5px;
+}
+
+.confirmation {
+    display: none;
+    padding: 20px;
+    margin-top: 20px;
+    background: #123b2b;
+    border-radius: 8px;
+}
+
+footer {
+    background: #191927;
+    text-align: center;
+    padding: 25px;
+    color: #aaa;
+    margin-top: 40px;
+}
+
+@media(max-width:600px) {
+    .hero h1 {
+        font-size: 34px;
+    }
+    header {
+        justify-content: center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🎬 MovieZone</div>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#movies">Movies</a>
+        <a href="#booking">Book Tickets</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Experience Movies Like Never Before!</h1>
+    <p>Discover the latest blockbusters. Choose your seats.
+       Book your movie tickets online.</p>
+    <button class="btn" onclick="document.getElementById('movies').scrollIntoView()">
+        Explore Movies
+    </button>
+</section>
+
+<section class="section" id="movies">
+
+<h2>🔥 Latest Movies</h2>
+
+<div class="filters">
+    <input type="text" id="search" placeholder="Search movies..."
+    oninput="filterMovies()">
+
+    <select id="language" onchange="filterMovies()">
+        <option value="all">All Languages</option>
+        <option value="Telugu">Telugu</option>
+        <option value="Hindi">Hindi</option>
+        <option value="English">English</option>
+        <option value="Tamil">Tamil</option>
+    </select>
+
+    <select id="genre" onchange="filterMovies()">
+        <option value="all">All Genres</option>
+        <option value="Action">Action</option>
+        <option value="Drama">Drama</option>
+        <option value="Thriller">Thriller</option>
+        <option value="Sci-Fi">Sci-Fi</option>
+    </select>
+</div>
+
+<div class="movies" id="movieList"></div>
+
+<div class="booking" id="booking">
+    <h2>🎟️ Book Your Tickets</h2>
+
+    <h3 id="selectedMovie"></h3>
+
+    <label>Select Theatre</label>
+    <select id="theatre">
+        <option value="PVR Cinemas">PVR Cinemas</option>
+        <option value="INOX Cinemas">INOX Cinemas</option>
+        <option value="Cinepolis">Cinepolis</option>
+    </select>
+
+    <label>Select Date</label>
+    <input type="date" id="date">
+
+    <label>Select Show Time</label>
+    <select id="showTime">
+        <option>10:00 AM</option>
+        <option>1:30 PM</option>
+        <option>4:30 PM</option>
+        <option>7:30 PM</option>
+        <option>10:00 PM</option>
+    </select>
+
+    <h3>Select Your Seats</h3>
+    <div class="screen">SCREEN THIS WAY</div>
+
+    <div class="seats" id="seatList"></div>
+
+    <p>Ticket Price: ₹180 per seat</p>
+    <h3 id="total">Total: ₹0</h3>
+
+    <br>
+    <button class="btn" onclick="confirmBooking()">
+        Confirm Booking
+    </button>
+
+    <div class="confirmation" id="confirmation"></div>
+</div>
+
+</section>
+
+<footer>
+    <h3>🎬 MovieZone</h3>
+    <p>Your Entertainment. Your Movie. Your Experience.</p>
+    <p>© 2026 MovieZone. Demo booking website.</p>
+</footer>
+
+<script>
+
+const movies = [
+{
+    name: "Eetha",
+    language: "Hindi",
+    genre: "Drama",
+    rating: "8.2",
+    date: "Dec 04, 2026",
+    image: "https://placehold.co/400x600/702b4a/ffffff?text=EETHA"
+},
+{
+    name: "Maatrubhumi",
+    language: "Hindi",
+    genre: "Action",
+    rating: "8.5",
+    date: "Dec 04, 2026",
+    image: "https://placehold.co/400x600/273d55/ffffff?text=MAATRUBHUMI"
+},
+{
+    name: "Dune: Part Three",
+    language: "English",
+    genre: "Sci-Fi",
+    rating: "9.0",
+    date: "Dec 18, 2026",
+    image: "https://placehold.co/400x600/aa743c/ffffff?text=DUNE+3"
+},
+{
+    name: "Train",
+    language: "Tamil",
+    genre: "Thriller",
+    rating: "8.0",
+    date: "Dec 04, 2026",
+    image: "https://placehold.co/400x600/263e45/ffffff?text=TRAIN"
+},
+{
+    name: "Alias Rukmini",
+    language: "Telugu",
+    genre: "Drama",
+    rating: "7.8",
+    date: "Dec 04, 2026",
+    image: "https://placehold.co/400x600/744e32/ffffff?text=ALIAS+RUKMINI"
+},
+{
+    name: "Violent Night 2",
+    language: "English",
+    genre: "Action",
+    rating: "8.1",
+    date: "Dec 04, 2026",
+    image: "https://placehold.co/400x600/681f27/ffffff?text=VIOLENT+NIGHT+2"
+}
+];
+
+let selected = null;
+let chosenSeats = [];
+
+function displayMovies(list) {
+    const container = document.getElementById("movieList");
+    container.innerHTML = "";
+
+    if (!list.length) {
+        container.innerHTML = "<p>No movies found.</p>";
+        return;
+    }
+
+    list.forEach(movie => {
+        container.innerHTML += `
+        <div class="movie-card">
+            <img src="${movie.image}" alt="${movie.name}">
+            <div class="movie-info">
+                <h3>${movie.name}</h3>
+                <p>${movie.language} | ${movie.genre}</p>
+                <p>Release: ${movie.date}</p>
+                <div class="rating">⭐ ${movie.rating}/10</div>
+                <button class="btn" onclick="bookMovie('${movie.name}')">
+                    Book Tickets
+                </button>
+            </div>
+        </div>`;
+    });
+}
+
+function filterMovies() {
+    const search = document.getElementById("search").value.toLowerCase();
+    const language = document.getElementById("language").value;
+    const genre = document.getElementById("genre").value;
+
+    const filtered = movies.filter(movie =>
+        movie.name.toLowerCase().includes(search) &&
+        (language === "all" || movie.language === language) &&
+        (genre === "all" || movie.genre === genre)
+    );
+
+    displayMovies(filtered);
+}
+
+function bookMovie(name) {
+    selected = name;
+    chosenSeats = [];
+
+    document.getElementById("selectedMovie").innerText =
+        "Movie: " + name;
+
+    document.getElementById("booking").style.display = "block";
+    document.getElementById("booking").scrollIntoView({
+        behavior: "smooth"
+    });
+
+    document.getElementById("confirmation").style.display = "none";
+
+    createSeats();
+    updateTotal();
+}
+
+function createSeats() {
+    const container = document.getElementById("seatList");
+    container.innerHTML = "";
+
+    for (let i = 1; i <= 40; i++) {
+        const seat = document.createElement("button");
+        seat.className = "seat";
+        seat.innerText = "A" + i;
+
+        seat.onclick = function() {
+            if (seat.classList.contains("selected")) {
+                seat.classList.remove("selected");
+                chosenSeats = chosenSeats.filter(s => s !== seat.innerText);
+            } else {
+                seat.classList.add("selected");
+                chosenSeats.push(seat.innerText);
+            }
+            updateTotal();
+        };
+
+        container.appendChild(seat);
+    }
+}
+
+function updateTotal() {
+    document.getElementById("total").innerText =
+        "Total: ₹" + (chosenSeats.length * 180);
+}
+
+function confirmBooking() {
+    if (!chosenSeats.length) {
+        alert("Please select at least one seat!");
+        return;
+    }
+
+    const date = document.getElementById("date").value;
+    if (!date) {
+        alert("Please select a booking date!");
+        return;
+    }
+
+    const today = new Date().toISOString().split("T")[0];
+    if (date < today) {
+        alert("Please select a future date!");
+        return;
+    }
+
+    const theatre = document.getElementById("theatre").value;
+    const time = document.getElementById("showTime").value;
+    const amount = chosenSeats.length * 180;
+
+    const confirmation = document.getElementById("confirmation");
+
+    confirmation.style.display = "block";
+    confirmation.innerHTML = `
+        <h3>✅ Booking Confirmed (Demo)</h3>
+        <p>Movie: ${selected}</p>
+        <p>Theatre: ${theatre}</p>
+        <p>Date: ${date}</p>
+        <p>Show: ${time}</p>
+        <p>Seats: ${chosenSeats.join(", ")}</p>
+        <h3>Total Amount: ₹${amount}</h3>
+        <p>This is a demo confirmation. No payment or real ticket has been issued.</p>
+    `;
+}
+
+displayMovies(movies);
+
+</script>
+
+</body>
+</html>
